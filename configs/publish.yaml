@@ -1,0 +1,3 @@
+pipeline: publish
+model: [DLinear]
+predict_date: null

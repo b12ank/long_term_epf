@@ -267,7 +267,7 @@ class Exp_Long_Term_Forecast(Exp_Basic):
 
         return
 
-    def production_predict(self, setting, predict_date=None):
+    def production_predict(self, setting, predict_date=None, save_files=True):
         import pandas as pd
         from datetime import datetime
 
@@ -412,19 +412,20 @@ class Exp_Long_Term_Forecast(Exp_Basic):
         # Look up actual values from original data
         actual_values = [actual_lookup.get(pd.to_datetime(ts), float('nan')) for ts in timestamps]
 
-        np.save(f'{out_dir}/{dataset_name}_{date_str}_pred.npy', pred_inv)
+        if save_files:
+            np.save(f'{out_dir}/{dataset_name}_{date_str}_pred.npy', pred_inv)
 
-        df_out = pd.DataFrame({
-            'timestamp': timestamps,
-            'predicted_price': target_pred,
-            'actual_price': actual_values,
-        })
-        csv_out = f'{out_dir}/{dataset_name}_{date_str}_prediction.csv'
-        df_out.to_csv(csv_out, index=False, encoding='utf-8')
-        print(f'[Production] Saved: {csv_out}')
+            df_out = pd.DataFrame({
+                'timestamp': timestamps,
+                'predicted_price': target_pred,
+                'actual_price': actual_values,
+            })
+            csv_out = f'{out_dir}/{dataset_name}_{date_str}_prediction.csv'
+            df_out.to_csv(csv_out, index=False, encoding='utf-8')
+            print(f'[Production] Saved: {csv_out}')
 
-        with open(f'{out_dir}/production_log.txt', 'a', encoding='utf-8') as f:
-            f.write(f'[{datetime.now()}] {dataset_name} pred_len={self.args.pred_len} '
-                    f'predict_date={predict_date} -> {csv_out}\n')
+            with open(f'{out_dir}/production_log.txt', 'a', encoding='utf-8') as f:
+                f.write(f'[{datetime.now()}] {dataset_name} pred_len={self.args.pred_len} '
+                        f'predict_date={predict_date} -> {csv_out}\n')
 
         return target_pred, timestamps

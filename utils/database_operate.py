@@ -160,6 +160,54 @@ def save_forecast_result(forecast_results: pd.DataFrame, product_type: str, mode
         close_db_connection(conn)
 
 
+def save_mlt_forecast_result(records, logger=None):
+    """将中长期预测结果保存到 epf_mlt_forecast_result 表
+
+    records: list of dicts with keys: forecast_time, forecast_value, product_type, horizon_days, model_name
+    """
+    if logger is None:
+        logger = globals().get('logger')
+    conn = None
+    try:
+        if not records:
+            logger.warning("records 为空，跳过保存")
+            return
+
+        conn = get_db_connection()
+        with conn.cursor() as cursor:
+            sql = """
+            INSERT INTO epf_mlt_forecast_result
+                (forecast_time, forecast_value, product_type, horizon_days, model_name)
+            VALUES (%s, %s, %s, %s, %s)
+            ON DUPLICATE KEY UPDATE
+                forecast_value = VALUES(forecast_value),
+                update_time = CURRENT_TIMESTAMP;
+            """
+            params = [
+                (
+                    r["forecast_time"].to_pydatetime() if hasattr(r["forecast_time"], "to_pydatetime") else r["forecast_time"],
+                    float(r["forecast_value"]),
+                    r["product_type"],
+                    int(r["horizon_days"]),
+                    r["model_name"],
+                )
+                for r in records
+            ]
+            cursor.executemany(sql, params)
+        conn.commit()
+        logger.info(f"成功保存 {len(records)} 条中长期预测结果到数据库")
+    except Exception as e:
+        if conn:
+            try:
+                conn.rollback()
+            except Exception as rb_err:
+                logger.error(f"回滚失败: {rb_err}")
+        logger.error(f"保存中长期预测结果失败: {e}")
+        raise
+    finally:
+        close_db_connection(conn)
+
+
 def fetch_forecast_results(product_type='dayahead',
                            models=None,
                            start_time=None,
