@@ -1,0 +1,6 @@
+pipeline: production
+model:
+  - DLinear
+dataset:
+  - all
+predict_date: null

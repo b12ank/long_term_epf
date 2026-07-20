@@ -1,10 +1,6 @@
-print("====== [Debug] 进入 exp_long_term_forecasting.py ======")
 from data_provider.data_factory import data_provider
-print("====== [Debug] data_provider 导入成功 ======")
 from exp.exp_basic import Exp_Basic
-print("====== [Debug] Exp_Basic 导入成功 ======")
 from utils.tools import EarlyStopping, adjust_learning_rate, visual
-print("====== [Debug] utils 导入成功 ======")
 from utils.metrics import metric
 import torch
 import torch.nn as nn
@@ -13,7 +9,6 @@ import os
 import time
 import warnings
 import numpy as np
-print("====== [Debug] exp_long_term_forecasting.py 所有依赖导入完成 ======")
 from utils.dtw_metric import dtw, accelerated_dtw
 from utils.augmentation import run_augmentation, run_augmentation_single
 

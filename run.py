@@ -180,12 +180,8 @@ if __name__ == '__main__':
     print('Args in experiment:')
     print_args(args)
 
-    print("====== [Debug] 1. 参数打印完成，准备导入模块 ======")
-
     if args.task_name == 'long_term_forecast':
-        print("====== [Debug] 2. 正在导入 Exp_Long_Term_Forecast... (如果卡在这里，说明是 import 引发的问题) ======")
         from exp.exp_long_term_forecasting import Exp_Long_Term_Forecast
-        print("====== [Debug] 3. 模块导入成功！ ======")
         Exp = Exp_Long_Term_Forecast
     elif args.task_name == 'short_term_forecast':
         from exp.exp_short_term_forecasting import Exp_Short_Term_Forecast
@@ -208,10 +204,8 @@ if __name__ == '__main__':
 
     if args.is_training:
         for ii in range(args.itr):
-            print("====== [Debug] 4. 准备初始化模型及环境 Exp(args)... ======")
             # setting record of experiments
             exp = Exp(args)  # set experiments
-            print("====== [Debug] 5. 模型初始化成功！准备生成 setting 字符串 ======")
             setting = '{}_{}_{}_{}_ft{}_sl{}_ll{}_pl{}_dm{}_nh{}_el{}_dl{}_df{}_expand{}_dc{}_fc{}_eb{}_dt{}_{}_{}'.format(
                 args.task_name,
                 args.model_id,

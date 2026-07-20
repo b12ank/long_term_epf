@@ -1,0 +1,3 @@
+pipeline: train
+model: [DLinear]
+dataset: [all]
